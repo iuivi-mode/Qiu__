@@ -1,0 +1,146 @@
+from Grido import *
+
+
+
+class Simulatio:
+    
+    def __init__(self,resol,celda_tamanio):
+        self.grido = Grido(resol,celda_tamanio)
+        self.grido_temporal = Grido(resol,celda_tamanio)
+        self.fila_sim = resol[0] // celda_tamanio
+        self.colu_sim = resol[1] // celda_tamanio
+        # añadir inicio random
+        self.grido.Inicio_Rando()
+        # interaccion
+        self.jugando = False
+        
+    def Dibuja_Simu(self,pantalla):
+        self.grido.Dibujalo(pantalla)
+    
+    def Cuantos_Vecinos_Vivos(self,grid,filaZ ,coluZ):
+        vecinos_vivos = 0
+        vecinos = [(-1,-1),
+                   (-1, 0),
+                   (-1, 1),
+                   ( 0,-1),
+                   ( 0, 1),
+                   ( 1,-1),
+                   ( 1, 0),
+                   ( 1, 1)]
+        for veci_alado in vecinos:
+            nueva_fila = (filaZ + veci_alado[0]) % self.fila_sim
+            nueva_colu = (coluZ + veci_alado[1]) % self.colu_sim
+            if self.grido.celdas[nueva_fila][nueva_colu] == 1:
+                vecinos_vivos += 1
+        return vecinos_vivos
+    
+    def Cuantas_Filas_Col(self):
+      # print(f"cols --> {self.colu_sim} filas --> {self.fila_sim}")
+        total_filas_cols = (self.fila_sim,self.colu_sim)
+        return total_filas_cols
+                              
+    def Grid_Mimetics(self,grid1,grid2):
+    # copiar arreglo temporal al grido original
+        for fila_OG in range(self.fila_sim):
+            for colu_OG in range(self.colu_sim):
+                grid1[fila_OG][colu_OG] = grid2[fila_OG][colu_OG]  
+        
+    def Update(self):
+        
+        if self.Jugando():
+            for fila_updt in range(self.fila_sim):
+                for colu_updt in range(self.colu_sim):
+                    vecinos_vivos = self.Cuantos_Vecinos_Vivos(self.grido,fila_updt,colu_updt)      
+                    celda_valor = self.grido.celdas[fila_updt][colu_updt]
+                    
+                    if celda_valor == 1:
+                        if vecinos_vivos > 3 or vecinos_vivos < 2:
+                            self.grido_temporal.celdas[fila_updt][colu_updt] = 0
+                        else:
+                            self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                    else: # reproduccion
+                        if vecinos_vivos == 3:
+                            self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                        else:
+                            self.grido_temporal.celdas[fila_updt][colu_updt] = 0
+            
+            self.Grid_Mimetics(self.grido.celdas,self.grido_temporal.celdas)
+            
+    def Auto_Mapa(self):
+        return self.grido.celdas
+            
+    def Jugando(self):
+        return self.jugando
+    
+    def Play(self):
+        play = self.jugando = True
+        return  play 
+    
+    def Stop(self):
+        para =  self.jugando = False
+        print(f"ultimo arreglo celdas --> {self.Auto_Mapa()}")
+        return para
+    
+    def Limpiar_Grid(self):
+      # if self.Jugando() == False:
+        self.grido.Limpiar()
+    
+    def Crear_Random(self):
+      # if self.Jugando() == False:
+        self.grido.Inicio_Rando()
+        print(f" celdas random --> {self.grido.celdas}")   
+         
+    def Clickeo(self,fils,cols):
+      #  if self.Jugando() == False:
+        self.grido.Click(fils,cols) 
+
+
+class Mapaa:
+
+    def __init__(self,gridO):
+        self.gridd = gridO
+
+    # checa collision en px
+    def Pared_(self,x,y):
+        num_filas = (len(self.gridd))    
+        if num_filas == 0:
+            return 1
+        num_colu = len(self.gridd[0])
+        if num_colu == 0:
+            return 1
+        
+        # convertir pixeles a grids
+        fila = int(y // cell_tamano)
+        colu = int(x // cell_tamano)
+
+        # valores generados hacerlos que permanezcan en el rango chido
+        if 0 <= fila < num_filas and 0 <= colu < num_colu:
+            return self.gridd[fila][colu]
+        else:
+            # si se salen cortanle
+            return 1
+
+      # return self.gridd[int(y // cell_tamano)][int(x // cell_tamano)] # MALO! hace quie se salga del rango
+    
+    def Render_Mapa(self,pantalla):
+        for fila in range(len(self.gridd)):
+            for colu in range(len(self.gridd[0])):
+                cua_x = colu * cell_tamano
+                cua_y = fila * cell_tamano
+                
+                if self.gridd[fila][colu]  == 0:
+                    pygame.draw.rect(pantalla,(34,37,40),(cua_x,cua_y,cell_tamano - 1, cell_tamano - 1))
+                elif self.gridd[fila][colu] == 1:
+                    pygame.draw.rect(pantalla,(179,240,34),(cua_x,cua_y,cell_tamano - 1, cell_tamano - 1))
+                    
+    def MiniMap(self,pantalla,scala):
+        celda_scalada = cell_tamano * scala
+        for fila in range(len(self.gridd)):
+            for colu in range(len(self.gridd[0])):
+                cua_x = colu * celda_scalada
+                cua_y = fila * celda_scalada
+                
+                # color minimapa
+                color = (150,254,56) if self.gridd[fila][colu] == 1 else (30,20,30)
+
+                pygame.draw.rect(pantalla,color,(cua_x,cua_y,celda_scalada,celda_scalada))

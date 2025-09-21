@@ -1,0 +1,167 @@
+from VarMamis import *
+from ConwaySimulacra import Simulatio, Mapaa
+from Jogador import Jugador
+
+# Rejilla
+grid_simu      = Simulatio(RES,cell_tamano)
+fila_cols      = grid_simu.Cuantas_Filas_Col()
+def Normalizar_Angulo(angulo):
+    angulo = angulo % (PI2)
+    if angulo <= 0:
+        angulo = (PI2) + angulo
+    return angulo
+
+def distancia_between(x1,y1,x2,y2):
+    return math.sqrt((x2-x1)*(x2 - x1) + (y2-y1)*(y2-y1))
+
+class Ray:
+    def __init__(self,ang,jugador,mapa):
+        self.angulo_rayo    = Normalizar_Angulo(ang)
+        self.jugadr:Jugador = jugador
+        self.map:   Mapaa   = mapa
+        
+        self.viendo_abajo   = self.angulo_rayo > 0 and self.angulo_rayo < math.pi
+        self.viendo_arriba  = not self.viendo_abajo
+        self.viendo_dere    = self.angulo_rayo < 0.5 * math.pi or self.angulo_rayo > 1.5 * math.pi
+        self.viendo_izq     = not self.viendo_dere
+        
+        self.pared_hit_x    = 0
+        self.pared_hit_y    = 0
+        
+        self.distancia      = 0
+        self.color          = 255
+    
+
+    def Emitir(self):
+        # Checkeo HorizontaL
+        found_pared_horiz = False
+        horizont_hit_x = 0
+        horizont_hit_y = 0
+        
+        
+        if self.angulo_rayo != 0 and self.angulo_rayo != math.pi:
+            if self.viendo_arriba:
+                primera_inter_y = (self.jugadr.j_pos_y // cell_tamano) * cell_tamano - 0.01
+            else: # viendo_abajo
+                primera_inter_y = (self.jugadr.j_pos_y // cell_tamano) * cell_tamano + cell_tamano
+            
+            primera_inter_x = self.jugadr.j_pos_x + (primera_inter_y - self.jugadr.j_pos_y) / math.tan(self.angulo_rayo)
+            
+            ya = -cell_tamano if self.viendo_arriba else cell_tamano
+            xa = ya / math.tan(self.angulo_rayo)
+
+            sig_horizont_x = primera_inter_x
+            sig_horizont_y = primera_inter_y 
+
+            while True:
+                if sig_horizont_x < 0 or sig_horizont_x > RES[0] or sig_horizont_y < 0 or sig_horizont_y > RES[1]:
+                    break
+                
+                if self.map.Pared_(sig_horizont_x, sig_horizont_y):
+                    found_pared_horiz = True
+                    horizont_hit_x = sig_horizont_x
+                    horizont_hit_y = sig_horizont_y
+                    break
+                else:
+                    sig_horizont_x += xa
+                    sig_horizont_y += ya
+
+        # checkeo vertical
+        found_pared_vertical = False
+        vertical_hit_x = 0
+        vertical_hit_y = 0
+        
+        
+        if self.angulo_rayo != (math.pi / 2) and self.angulo_rayo != (1.5 * math.pi):
+            if self.viendo_izq:
+                primera_inter_x = (self.jugadr.j_pos_x // cell_tamano) * cell_tamano - 0.01
+            else: # viendo_derecha
+                primera_inter_x = (self.jugadr.j_pos_x // cell_tamano) * cell_tamano + cell_tamano
+
+            primera_inter_y = self.jugadr.j_pos_y + (primera_inter_x - self.jugadr.j_pos_x) * math.tan(self.angulo_rayo)
+            
+            xa = -cell_tamano if self.viendo_izq else cell_tamano
+            ya = xa * math.tan(self.angulo_rayo)
+
+            sig_verti_x = primera_inter_x
+            sig_verti_y = primera_inter_y
+            
+            while True:
+                # Que este en rango 
+                if sig_verti_x < 0 or sig_verti_x > RES[0] or sig_verti_y < 0 or sig_verti_y > RES[1]:
+                    break
+
+                if self.map.Pared_(sig_verti_x, sig_verti_y):
+                    found_pared_vertical = True
+                    vertical_hit_x = sig_verti_x
+                    vertical_hit_y = sig_verti_y
+                    break
+                else:
+                    sig_verti_x += xa
+                    sig_verti_y += ya
+
+        # Comparacion entre grid vertical y horizontal
+        distancia_horz = math.inf
+        distancia_vert = math.inf
+
+        if found_pared_horiz:
+            distancia_horz = distancia_between(self.jugadr.j_pos_x, self.jugadr.j_pos_y, horizont_hit_x, horizont_hit_y)
+        
+        if found_pared_vertical:
+            distancia_vert = distancia_between(self.jugadr.j_pos_x, self.jugadr.j_pos_y, vertical_hit_x, vertical_hit_y)
+
+        # Quien llego primero?
+        if distancia_horz < distancia_vert:
+            self.pared_hit_x = horizont_hit_x
+            self.pared_hit_y = horizont_hit_y
+            self.distancia   = distancia_horz
+            self.color       = 20
+        else:
+            self.pared_hit_x = vertical_hit_x
+            self.pared_hit_y = vertical_hit_y
+            self.distancia   = distancia_vert
+            self.color       = 255
+        
+        nivel_luz = 30
+        self.distancia *= math.cos(self.jugadr.angulo_rot - self.angulo_rayo) # Anti efecto fish eye , se puede quitar xd 
+        self.color *= (nivel_luz / self.distancia)  
+        if self.color >= 255:
+            self.color = 255
+        elif self.color <= 0 :
+            self.color = 0
+            
+    def Render_Lasser(self,pantalla):
+        # temporal
+        pygame.draw.line(pantalla,
+                         (230,25,240),
+                         (self.jugadr.j_pos_x,self.jugadr.j_pos_y),
+                         (self.pared_hit_x,self.pared_hit_y)) # Pa donde observa?
+        
+class RayCastaman:
+    def __init__(self,jugadorr,mapaaa):
+        self.lassers = []
+        self.jugadr  = jugadorr
+        self.mapaa   = mapaaa
+        
+    def Emision_Lassers(self):
+        self.lassers = []
+        angulo_lassr = (self.jugadr.angulo_rot - MEDIO_FOV)
+        for lasr in range(NUM_RAYS):
+            lassr = Ray(angulo_lassr,self.jugadr,self.mapaa)
+            lassr.Emitir()
+            self.lassers.append(lassr)
+            
+            angulo_lassr += DELTA_ANGUL
+            
+    def Render_lasseris(self,pantalla):
+        
+        Conta_3D = 0 
+        for laser in self.lassers:
+            # laser.Render_Lasser(pantalla)
+            altura_linea = (cell_tamano / laser.distancia) * 415
+            
+            dibujo_start = (RES[1] / 2) - (altura_linea / 2)
+            dibujo_end   = altura_linea
+            
+            pygame.draw.rect(pantalla,(255,laser.color,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end))
+            Conta_3D        += 1
