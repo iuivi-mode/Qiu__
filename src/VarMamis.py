@@ -3,44 +3,56 @@ import pygame, random, math
 pygame.init()
 
 # Boilerplate Pantalla
-RES = (750,750)
+RES             = (750,750)
 
-TAMANO_DIALOGO = RES[1] // 3
-PANTALLA = pygame.display.set_mode(RES)
-CLOKR = pygame.time.Clock()
-FPS = 60
+TAMANO_DIALOGO  = RES[1] // 3
+PANTALLA        = pygame.display.set_mode(RES)
+CLOKR           = pygame.time.Clock()
+FPS             = 60
 pygame.display.set_caption(f"JuegoDeLaVida (DOOMiFY) {CLOKR.get_fps() :.1f}")
 
 # paleta y fuente juego
-fonti = './Assets/DepartureMonoNerdFont-Regular.otf' 
-font = pygame.font.Font(fonti,24)
+fonti           = './Assets/DepartureMonoNerdFont-Regular.otf' 
+font            = pygame.font.Font(fonti,24)
 padding_dialogo = 20
-GRIS =(10,10,10)
-VERDE_VALLE = (155,250,42)
+
+# colores
+GRIS            = (10,10,10)
+VERDE_VALLE     = (155,250,42)
+BORDER_MAPA     = (15,190,254)
+BLANCO_ALPHA    = (255,255,255,255)
+TRANSPARETE_ALV = (0,0,0,0)
+NEGRO_ALPHA_MED = (190,80,20,190)
 
 # loop del juego
-MSGS = ["Hola!",
-        "para comenzar simulacion presione ENTER...",
-        "Detenga la simulacion con ESPACIO",
-        "Genera patrones random con r",
-        "Limpia la pantalla con q"]
-jugando_= True
-delta = 0
-fondo_negro = pygame.Surface(RES)
+# estos mensajes seria preferibles tenerlos en un json y crear un metodo
+# con el cual dependiendo de la situacion se anexe el diccionario de su seccion de dialogo
+MSGS            = ["Hola!",
+                   "presiona 'm' para ver donde te encuentras en el mapa y ver la simulacion",
+                   "comenzar simular terreno con 'c' , Deten la simulacion con x...",
+                   "Genera patrones random con 'r'",
+                   "Limpia la pantalla con 'q'",
+                   "Muevete con ↑ ↓ ← → ",
+                   "info con 'e' ..."
+                   ]
+
+jugando_        = True
+delta           = 0
+fondo_negro     = pygame.Surface(RES)
 
 #añadiendo celdas GoL
-cell_tamano = 50
+cell_tamano     = 50
 
 # de angulo a radiente(radiente es un valor que le agrada mas a la compu xd)
-RADNT = (math.pi / 180)
-PI2   = 2 * math.pi
+RADNT           = (math.pi / 180)
+PI2             = 2 * math.pi
 
 # RAYCASTER
-FOV            = 94 * RADNT  # math.pi / 3 # campo de vista(Field of View)
-MEDIO_FOV      = FOV / 2
-RAY_RES        = 12
-NUM_RAYS       = RES[0] // RAY_RES
-MEDIO_NUM_RAYS = NUM_RAYS / 2
-DELTA_ANGUL    = FOV / NUM_RAYS
-PROFU_MAX      = 30
+FOV             = 94 * RADNT  # math.pi / 3 # campo de vista(Field of View)
+MEDIO_FOV       = FOV / 2
+RAY_RES         = 4
+NUM_RAYS        = RES[0] // RAY_RES
+MEDIO_NUM_RAYS  = NUM_RAYS / 2
+DELTA_ANGUL     = FOV / NUM_RAYS
+PROFU_MAX       = 30
 

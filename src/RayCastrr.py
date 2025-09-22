@@ -1,10 +1,11 @@
 from VarMamis import *
-from ConwaySimulacra import Simulatio, Mapaa
+from ConwayMapYMiniMap import Simulatio, Mapaa
 from Jogador import Jugador
 
 # Rejilla
 grid_simu      = Simulatio(RES,cell_tamano)
 fila_cols      = grid_simu.Cuantas_Filas_Col()
+
 def Normalizar_Angulo(angulo):
     angulo = angulo % (PI2)
     if angulo <= 0:
@@ -163,5 +164,5 @@ class RayCastaman:
             dibujo_start = (RES[1] / 2) - (altura_linea / 2)
             dibujo_end   = altura_linea
             
-            pygame.draw.rect(pantalla,(255,laser.color,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end))
+            pygame.draw.rect(pantalla,(25,179,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end))
             Conta_3D        += 1

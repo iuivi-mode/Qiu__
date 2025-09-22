@@ -1,92 +1,120 @@
 # from Buttoneria import *
-# from Grido import Grido
 from Dialogogia import *
-from ConwaySimulacra import Simulatio , Mapaa
+from ConwayMapYMiniMap import Simulatio , Mapaa, MiniMapa_GUI
 from Jogador import Jugador
-from RayCastrr import RayCastaman\
+from RayCastrr import RayCastaman
     
 
-# Inicia objetos
-simula             = Simulatio(RES,cell_tamano) # el mundo
-mapa_mundi         = simula.Auto_Mapa()
-mapa               = Mapaa(mapa_mundi)
-obsrvr             = Jugador()                  # el observador(jugador)
-ray_ca             = RayCastaman(obsrvr,mapa)
-state_of_tha_chatt = Dialog_Swipell()           # el mundo interactua contigo
-minimap_scala      = 0.25
-minimap_res        = (RES[0] * minimap_scala, RES[1] * minimap_scala)
-minimap_pos        = (RES[0] - minimap_res[0] - 10,10)
-mostrar_minimapa   = True                       # Minimapa 2D (GoL_Land)
+class Gameo:
+    def __init__(self):
+        pygame.init()
+        self.pantalla = PANTALLA
+        self.clock = CLOKR
+        self.jugando = True
+        self.fps = FPS
 
-def Eventualia():
-    global FPS,mostrar_minimapa
-    # eventos son acciones del usuario al juego...
-    for evento in pygame.event.get():
-        if evento.type == pygame.QUIT:   
-            jugando_= False
-            pygame.quit()
-            sys.exit()
-            
-        if evento.type == pygame.MOUSEBUTTONDOWN:
-            mouse_ubi = pygame.mouse.get_pos()
-            fila_m = mouse_ubi[1] // cell_tamano
-            colun_m = mouse_ubi[0] // cell_tamano
-            simula.Clickeo(fila_m,colun_m)
-           
-        #insertar dialogo
-        state_of_tha_chatt.Eventukis(evento) 
+        self.simula = Simulatio(RES, cell_tamano)
+        self.mapa = Mapaa(self.simula.Auto_Mapa())
+        self.obsrvr = Jugador()
+        self.ray_ca = RayCastaman(self.obsrvr, self.mapa)
+        self.state_of_tha_chatt = Dialog_Swipell()                              # Iniciando Objetos
+    
+        self.mostrar_minimapa = True
+        self.minimapa = MiniMapa_GUI(self.mapa, self.obsrvr, 'BoRi', padding=40)
         
-        if evento.type == pygame.KEYDOWN: # KEYDOWN es el trigger madre del teclado
-            if evento.key == pygame.K_RETURN:
-                simula.Play()
-                
-            elif evento.key == pygame.K_SPACE:
-                simula.Stop()
+        self.estados_juego = 'EN_VIVO'
+        
+
+    def INTERACCIONES_EVENTUALIS(self):
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                self.jugando = False
                     
-            elif evento.key == pygame.K_w:
-                FPS += 2
-                
-            elif evento.key == pygame.K_s:
-                if FPS > 5:
-                    FPS -= 2
-                    
-            elif evento.key == pygame.K_r:
-                simula.Crear_Random()
-                
-            elif evento.key == pygame.K_q:
-                simula.Limpiar_Grid()
-                
-            elif evento.key == pygame.K_m:
-                mostrar_minimapa = not mostrar_minimapa
-            elif evento.key == pygame.K_e:
-                state_of_tha_chatt.Iniciar_dlg(MSGS)
-                  
-while jugando_: 
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_ESCAPE:
+
+                    if self.estados_juego == 'EN_VIVO':
+                        self.estados_juego = 'PAUSA'
+                    elif self.estados_juego == 'PAUSA':
+                        self.estados_juego = 'EN_VIVO'
+                        
+            self.state_of_tha_chatt.Eventukis(evento)                          # Dialogo
             
-    Eventualia()   
-    obsrvr.Update_Ubi()                # UFGADOR  
-    #simula.Dibuja_Simu(PANTALLA)
-    simula.Update()
-    mapa.gridd = simula.Auto_Mapa()    # Actualizar mapoide
-    PANTALLA.fill(GRIS)
-    ray_ca.Emision_Lassers()           # lanzamos lasser de vista 
-    ray_ca.Render_lasseris(PANTALLA) 
+            if self.estados_juego == 'EN_VIVO':                                # solo si se esta jugando
+                if evento.type == pygame.MOUSEBUTTONDOWN:
+                    mouse_ubi = pygame.mouse.get_pos()
+                    if self.mostrar_minimapa and self.minimapa.rect.collidepoint(mouse_ubi):
+                        mini_x = mouse_ubi[0] - self.minimapa.pos[0]
+                        mini_y = mouse_ubi[1] - self.minimapa.pos[1]
+                        mapa_full_x = mini_x / self.minimapa.escala
+                        mapa_full_y = mini_y / self.minimapa.escala
+                        fila_m = int(mapa_full_y // cell_tamano)
+                        colun_m = int(mapa_full_x // cell_tamano)
+                        self.simula.Clickeo(fila_m, colun_m)
+
+            if evento.type == pygame.KEYDOWN:
+                if evento.key == pygame.K_c:
+                    self.simula.Play()
+                    self.fps = 6                                              # MODIFICAR CON DELTA ALGOs
+                elif evento.key == pygame.K_x:
+                    self.simula.Stop()
+                    self.fps = 60                                            # MODIFICAR CON DELTA ALgos
+                elif evento.key == pygame.K_m:
+                    self.mostrar_minimapa = not self.mostrar_minimapa
+                elif evento.key == pygame.K_e:
+                    self.state_of_tha_chatt.Iniciar_dlg(MSGS)
+
+
+    def UPDATON(self):                                                         # Toda la logica que se refresca FPS va aqui!
+        self.obsrvr.Update_Ubi()
+        self.simula.Update()
+        self.mapa.gridd = self.simula.Auto_Mapa()
+        self.ray_ca.Emision_Lassers()
+        self.state_of_tha_chatt.Updato()
+
+    def DIBUJALO(self):
+        self.pantalla.fill(GRIS)
+        self.ray_ca.Render_lasseris(self.pantalla)
+        self.state_of_tha_chatt.Dibuja_Dialog(self.pantalla)
+
+        if self.mostrar_minimapa:
+            self.minimapa.Dibujalow(self.pantalla)
+        pygame.display.set_caption(f"JuegoDeLaVida (DOOMiFY) {self.clock.get_fps() :.1f}")
+        pygame.display.update()
     
-    state_of_tha_chatt.Updato()        # actualizar mensajes obviously xd
-    
-    # Minimap Superficie (ACTIVALO CON TECLA m)
-    mini_superficie = pygame.Surface(minimap_res)  
-    mapa.MiniMap(mini_superficie,minimap_scala)
-    obsrvr.En_MiniMap(mini_superficie,minimap_scala)    # insertar jugador(obsrvr)...
-    pygame.draw.rect(mini_superficie,(25,255,155),mini_superficie.get_rect(),2)    # Border minimapa
-   
-    # Mostrar Mapa??
-    if mostrar_minimapa:
-        PANTALLA.blit(mini_superficie,minimap_pos)
-    state_of_tha_chatt.Dibuja_Dialog(PANTALLA)
-    #obsrvr.Render_Juga(PANTALLA)
-    #mapa.Render_Mapa(PANTALLA)
-    pygame.display.set_caption(f"JuegoDeLaVida (DOOMiFY) {CLOKR.get_fps() :.1f}")
-    pygame.display.update()
-    delta= CLOKR.tick(FPS) / 100 # pantalla refresh y frame rate por asi decirlo
-     
+    def PAUSALO(self):
+        self.DIBUJALO()
+
+        # PAUSA LOOK
+        look_overlay = pygame.Surface(RES,pygame.SRCALPHA)
+        look_overlay.fill(NEGRO_ALPHA_MED)
+        self.pantalla.blit(look_overlay,(0,0))
+        pausa_texto = font.render("PAUSA",True,VERDE_VALLE)
+        pausa_rect  = pausa_texto.get_rect(center=(RES[0] / 2, RES[1] / 2))
+        self.pantalla.blit(pausa_texto,pausa_rect)
+        
+
+    def JUGARJUGAR(self):
+        global ESTADOS
+        while self.jugando:
+            delta = self.clock.tick(self.fps) / 100
+            
+            self.INTERACCIONES_EVENTUALIS()
+            
+            if self.estados_juego == 'EN_VIVO':
+                self.UPDATON()
+                self.DIBUJALO()
+            elif self.estados_juego == 'PAUSA':
+                self.PAUSALO()
+            pygame.display.update()
+            
+            # ESTADO DE JUEGO
+            # self.UPDATON()
+            # self.DIBUJALO()
+        pygame.quit()
+        sys.exit()
+
+# COMENZAR!
+if __name__ == "__main__":
+    Qiuu_ = Gameo()
+    Qiuu_.JUGARJUGAR()

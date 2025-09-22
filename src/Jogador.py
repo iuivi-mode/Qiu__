@@ -9,7 +9,7 @@ class Jugador:
         self.angulo_rot           =  0 # 45 * RADNT
         self.direccion_cambio     =  0
         self.direccion_camino     =  0 # 1 avanza -1 retrocede 0 es statico
-        self.velo_movimiento      =  3
+        self.velo_movimiento      =  1.8
         self.velo_rota            =  2 * RADNT
         
         
@@ -38,6 +38,13 @@ class Jugador:
             self.angulo_rot += PI2
         if self.angulo_rot > PI2:
             self.angulo_rot -= PI2
+            
+        # LOOP EN MAPA
+        self.j_pos_x %= RES[0]
+        self.j_pos_y %= RES[1]
+            
+
+            
         
         
         

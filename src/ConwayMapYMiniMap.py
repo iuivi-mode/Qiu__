@@ -1,7 +1,5 @@
 from Grido import *
 
-
-
 class Simulatio:
     
     def __init__(self,resol,celda_tamanio):
@@ -94,7 +92,6 @@ class Simulatio:
       #  if self.Jugando() == False:
         self.grido.Click(fils,cols) 
 
-
 class Mapaa:
 
     def __init__(self,gridO):
@@ -142,5 +139,59 @@ class Mapaa:
                 
                 # color minimapa
                 color = (150,254,56) if self.gridd[fila][colu] == 1 else (30,20,30)
-
                 pygame.draw.rect(pantalla,color,(cua_x,cua_y,celda_scalada,celda_scalada))
+                
+class MiniMapa_GUI:
+    def __init__(self, mapa, jugador,posicion = 'ToRi', escala=0.25, padding=10):
+        self.mapa = mapa
+        self.jugador = jugador
+
+        self.escala = escala
+        self.res = (RES[0] * self.escala, RES[1] * self.escala)
+        pos_x = 0
+        pos_y = 0
+        
+        if posicion == 'ToRi':
+            pos_x = RES[0] - self.res[0] - padding
+            pos_y = padding
+        elif posicion == 'ToLe':
+            pos_x = padding
+            pos_y = padding
+        elif posicion == 'BoRi':
+            pos_x = RES[0] - self.res[0] - padding
+            pos_y = RES[1] - self.res[1] - padding
+        elif posicion == 'BoLe':
+            pos_x = padding
+            pos_y = RES[1] - self.res[1] - padding    
+        
+        self.pos = (pos_x,pos_y)
+        self.rect = pygame.Rect(self.pos, self.res)  
+        self.mini_superficie_disp = pygame.Surface(self.res, pygame.SRCALPHA)
+        self.mask = self.Circu_Mask()
+
+    def Circu_Mask(self):
+        mask = pygame.Surface(self.res, pygame.SRCALPHA)
+        pygame.draw.circle(
+            mask,
+            BLANCO_ALPHA,
+            (self.res[0] / 2, self.res[1] / 2),
+            self.res[0] / 2
+        )
+        return mask
+
+    def Dibujalow(self, pantalla_principal):
+        self.mini_superficie_disp.fill(TRANSPARETE_ALV)
+        self.mapa.MiniMap(self.mini_superficie_disp, self.escala)
+        self.jugador.En_MiniMap(self.mini_superficie_disp, self.escala) # ubicacion jugador y mapa
+        
+        # Poner mascara el blanco muestra el mapa y el transparente no 
+        self.mini_superficie_disp.blit(self.mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
+        pygame.draw.circle(                                             # dibujar BORDE
+            self.mini_superficie_disp,
+            BLANCO_ALPHA,
+            (self.res[0] / 2, self.res[1] / 2),
+            self.res[0] / 2,
+            2
+        )
+        
+        pantalla_principal.blit(self.mini_superficie_disp, self.pos)    # RENDER MINIMAPA
