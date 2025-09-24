@@ -151,6 +151,9 @@ class RayCastaman:
         self.mapaa   = mapaaa
         self.obj_ren =obj_render #textura pared
         
+        self.pal_render = []
+
+        
     def Emision_Lassers(self): 
         self.lassers = []
         angulo_lassr = (self.jugadr.angulo_rot - MEDIO_FOV)
@@ -161,20 +164,20 @@ class RayCastaman:
             
             angulo_lassr += DELTA_ANGUL
             
-    def Render_lasseris(self,pantalla):
-        
+    def Procesar_Objs(self,sprites):
+        self.pal_render = []
         Conta_3D = 0 
         for laser in self.lassers:
             # renderizar texturas
             textura_id          = self.mapaa.Dame_Textura_ID(laser.pared_hit_x,laser.pared_hit_y)
             if textura_id > 0:
-                distancia_corregida = laser.distancia * math.cos(self.jugadr.angulo_rot - laser.angulo_rayo)
-                altura_linea        = (cell_tamano / distancia_corregida) * 415 if distancia_corregida > 0 else RES[1]
-                if altura_linea >= RES[1]:
-                    altura_linea = RES[1]
-                    
+                distancia = laser.distancia
+                if distancia == 0: distancia = 0.0001
+                
+                altura_linea = (cell_tamano / distancia) * 415
+                if altura_linea >= RES[1]: altura_linea = RES[1]
                 textura_aplicar     = self.obj_ren.pared_texturas[textura_id]
-
+                
                 # calculo importante donde pego eel rayo para mostrar cacho de textura
                 if laser.hit_vertical:
                     texr_offset = int(laser.pared_hit_y % TAMANO_TEXTURA)
@@ -182,14 +185,37 @@ class RayCastaman:
                     texr_offset = int(laser.pared_hit_x % TAMANO_TEXTURA)
                 cacho_pared = textura_aplicar.subsurface(texr_offset,0,1,TAMANO_TEXTURA)
                 cacho_pared = pygame.transform.scale(cacho_pared,(RAY_RES,altura_linea))
+                
+                render_pos =(Conta_3D * RAY_RES,(RES[1] / 2) - (altura_linea / 2))
+                
+                self.pal_render.append((distancia,cacho_pared,render_pos))
+            Conta_3D        += 1
 
-                # poner textura en pantalla
-                render_starto = (RES[1] / 2) - (altura_linea / 2)
-                pantalla.blit(cacho_pared,(Conta_3D * RAY_RES,render_starto))
+        """
+                        # poner textura en pantalla
+                #render_starto = (RES[1] / 2) - (altura_linea / 2)
+                #pantalla.blit(cacho_pared,(Conta_3D * RAY_RES,render_starto))
             # laser.Render_Lasser(pantalla) # solo muestra
             # altura_linea = (cell_tamano / laser.distancia) * 415
             # dibujo_start = (RES[1] / 2) - (altura_linea / 2)
             # dibujo_end   = altura_linea  
             # pygame.draw.rect(pantalla,(25,179,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end)) # vewrsion blocky puro color
             
-            Conta_3D        += 1
+        """
+
+        
+        # Sprites ahora si
+        for refresco in sprites:
+            render_dat = refresco.Updateo()
+            if render_dat:
+                self.pal_render.append(render_dat)
+        
+        # distancia sorting
+        self.pal_render.sort(key=lambda x: x[0],reverse=True)
+
+
+    
+    
+    def Render_lasseris(self,pantalla):
+        for dist,superfi,pos in self.pal_render:
+            pantalla.blit(superfi,pos)

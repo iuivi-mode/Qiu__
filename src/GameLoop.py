@@ -5,6 +5,7 @@ from Jogador import Jugador
 from RayCastrr import RayCastaman
 from TexObjRender import ObjTexturizadRndr
 from Ambiance import SoundVibR
+from _7Upject import Sprite7up
     
 
 class Gameo:
@@ -29,6 +30,11 @@ class Gameo:
         self.minimapa = MiniMapa_GUI(self.mapa, self.obsrvr, 'BoRi', padding=40)
         
         self.estados_juego = 'EN_VIVO'
+        
+        self.sodas = [
+            Sprite7up(self,pos=(7,2),escala=3.5,ubi='./Assets/texturas/7UPs/pepsi.png'),
+            Sprite7up(self,pos=(3,12),escala=3.5,ubi='./Assets/texturas/7UPs/trash.png')
+        ]
         
 
     def INTERACCIONES_EVENTUALIS(self):
@@ -88,6 +94,7 @@ class Gameo:
     def DIBUJALO(self):
         #self.pantalla.fill(GRIS)
         self.textuRend.Techo_Piso()
+        self.ray_ca.Procesar_Objs(self.sodas)
         self.ray_ca.Render_lasseris(self.pantalla)
         
         self.state_of_tha_chatt.Dibuja_Dialog(self.pantalla)

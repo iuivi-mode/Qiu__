@@ -5,6 +5,8 @@ pygame.init()
 RES             = (750,750)
 TAMANO_DIALOGO  = RES[1] // 3
 PANTALLA        = pygame.display.set_mode(RES)
+PANTALLA_MITAD_WEED  = RES[0] // 2
+PANTALLA_MITAD_HIGH  = RES[1] // 2
 CLOKR           = pygame.time.Clock()
 FPS             = 60
 
@@ -54,6 +56,8 @@ NUM_RAYS        = RES[0] // RAY_RES
 MEDIO_NUM_RAYS  = NUM_RAYS / 2
 DELTA_ANGUL     = FOV / NUM_RAYS
 PROFU_MAX       = 30
+ESCALA          = RES[0] // NUM_RAYS
+PANTALLA_DIST = PANTALLA_MITAD_WEED / math.tan(MEDIO_FOV)
 
 # ZONA DE TEXTURAS]
 TAMANO_TEXTURA = 64
