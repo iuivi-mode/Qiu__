@@ -13,7 +13,7 @@ class Jugador:
         self.velo_rota            =  2 * RADNT
         
         
-    def Update_Ubi(self):
+    def Update_Ubi(self,mapa):
         keys = pygame.key.get_pressed()
         
         self.direccion_cambio     =  0
@@ -30,10 +30,18 @@ class Jugador:
             
         self.angulo_rot          += self.direccion_cambio * self.velo_rota
         
+        # cOllisionixXx       
         direccion_movi            = self.direccion_camino * self.velo_movimiento
-        self.j_pos_x             += math.cos(self.angulo_rot) * direccion_movi
-        self.j_pos_y             += math.sin(self.angulo_rot) * direccion_movi
+        # guardar pos para collision
+        sigg_X                    = self.j_pos_x + math.cos(self.angulo_rot) * direccion_movi
+        sigg_y                    = self.j_pos_y + math.sin(self.angulo_rot) * direccion_movi
         
+        # slide fx en pared 
+        if not mapa.Pared_(sigg_X,self.j_pos_y):
+            self.j_pos_x = sigg_X
+        if not mapa.Pared_(self.j_pos_x,sigg_y):
+            self.j_pos_y = sigg_y
+            
         if self.angulo_rot < 0:
             self.angulo_rot += PI2
         if self.angulo_rot > PI2:

@@ -89,7 +89,6 @@ class Dialog_Swipell:
         if self.activo_:
             self.msg_letras += 1 
 
-
 def DialogosSwippR_PRUEBa(pantalla,
                    
                    dialogo_size,

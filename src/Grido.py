@@ -24,7 +24,7 @@ class Grido:
     def Inicio_Rando(self):
         for fila in range(self.filas):
             for columna in range(self.columnas):
-                self.celdas[fila][columna]= random.choice([1,0,0,0])
+                self.celdas[fila][columna]= random.choice([0,0,0,0,random.randint(1,5)])
                 
     def Limpiar(self):
         for fila in range(self.filas):
@@ -33,6 +33,7 @@ class Grido:
                 
     def Click(self,filan,column):
         if 0 <= filan < self.filas and 0 <= column < self.columnas:
-            self.celdas[filan][column] = not self.celdas[filan][column]
+            # self.celdas[filan][column] = not self.celdas[filan][column] # solo activar 
+            self.celdas[filan][column] = (self.celdas[filan][column] + 1) % 6 # recorrer texturas con cada click
             
     

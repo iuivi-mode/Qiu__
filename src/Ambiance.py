@@ -1,2 +1,32 @@
-""" AQUI VA LA CLASE ENCARGADA DEL SONNIDO Y LA MUSICA """
+""" AQUI VA LA CLASE ENCARGADA DEL SONNIDO Y LA MUSICA 
 
+    que es un soundviber , basicamente un orchestador del foley y sonidos
+    del juego asi como de la musica dependiendo de los sucesos que acontecen
+
+"""
+
+import pygame as pg 
+
+class SoundVibR:
+    def __init__(self,juego):
+        self.juego      = juego
+        pg.mixer.init()
+        
+        self.obsrvr_ch = pg.mixer.Channel(0)
+        self.ubi_vibers = './Assets/ambiance/' 
+        self.pasos      = pg.mixer.Sound(self.ubi_vibers + 'pisad.wav')
+        # Aqui puedo agregar tantos sonidos como sea necesario ...
+        
+        self.sountrack_ = pg.mixer.music.load(self.ubi_vibers + 'dia_libre.wav')
+        pg.mixer.music.set_volume(0.4)
+        
+    def Foreva(self):
+        pg.mixer.music.play(-1)
+
+    def Pasos(self):
+        moviendo_ = self.juego.obsrvr.direccion_camino != 0
+        # solo si se mueve reproducir
+        if moviendo_ and not self.obsrvr_ch.get_busy():
+            self.obsrvr_ch.play(self.pasos)
+        
+        

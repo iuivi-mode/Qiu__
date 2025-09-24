@@ -1,15 +1,13 @@
 import pygame, random, math
-
 pygame.init()
 
 # Boilerplate Pantalla
 RES             = (750,750)
-
 TAMANO_DIALOGO  = RES[1] // 3
 PANTALLA        = pygame.display.set_mode(RES)
 CLOKR           = pygame.time.Clock()
 FPS             = 60
-pygame.display.set_caption(f"JuegoDeLaVida (DOOMiFY) {CLOKR.get_fps() :.1f}")
+
 
 # paleta y fuente juego
 fonti           = './Assets/DepartureMonoNerdFont-Regular.otf' 
@@ -23,6 +21,7 @@ BORDER_MAPA     = (15,190,254)
 BLANCO_ALPHA    = (255,255,255,255)
 TRANSPARETE_ALV = (0,0,0,0)
 NEGRO_ALPHA_MED = (190,80,20,190)
+PISO            = (0,23,23)
 
 # loop del juego
 # estos mensajes seria preferibles tenerlos en un json y crear un metodo
@@ -48,11 +47,16 @@ RADNT           = (math.pi / 180)
 PI2             = 2 * math.pi
 
 # RAYCASTER
-FOV             = 94 * RADNT  # math.pi / 3 # campo de vista(Field of View)
+FOV             =  math.pi / 3# 60 * RADNT  # # campo de vista(Field of View)
 MEDIO_FOV       = FOV / 2
-RAY_RES         = 4
+RAY_RES         = 2
 NUM_RAYS        = RES[0] // RAY_RES
 MEDIO_NUM_RAYS  = NUM_RAYS / 2
 DELTA_ANGUL     = FOV / NUM_RAYS
 PROFU_MAX       = 30
+
+# ZONA DE TEXTURAS]
+TAMANO_TEXTURA = 64
+TAMANO_MITAD_TEXTURA = TAMANO_TEXTURA // 2
+
 

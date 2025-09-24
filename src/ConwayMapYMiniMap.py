@@ -28,7 +28,8 @@ class Simulatio:
         for veci_alado in vecinos:
             nueva_fila = (filaZ + veci_alado[0]) % self.fila_sim
             nueva_colu = (coluZ + veci_alado[1]) % self.colu_sim
-            if self.grido.celdas[nueva_fila][nueva_colu] == 1:
+            # if self.grido.celdas[nueva_fila][nueva_colu] == 1: # este es el clasico para reconocer valores binarios
+            if self.grido.celdas[nueva_fila][nueva_colu] > 0:    # este acepta cualquier numero (lo cual ocupamos para renderizar texturas con un ID)
                 vecinos_vivos += 1
         return vecinos_vivos
     
@@ -51,14 +52,17 @@ class Simulatio:
                     vecinos_vivos = self.Cuantos_Vecinos_Vivos(self.grido,fila_updt,colu_updt)      
                     celda_valor = self.grido.celdas[fila_updt][colu_updt]
                     
-                    if celda_valor == 1:
+                    # if celda_valor == 1:
+                    if celda_valor > 0:
                         if vecinos_vivos > 3 or vecinos_vivos < 2:
                             self.grido_temporal.celdas[fila_updt][colu_updt] = 0
                         else:
-                            self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                            #self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                            self.grido_temporal.celdas[fila_updt][colu_updt] = celda_valor
                     else: # reproduccion
                         if vecinos_vivos == 3:
-                            self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                            # self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                            self.grido_temporal.celdas[fila_updt][colu_updt] = random.randint(1,5)
                         else:
                             self.grido_temporal.celdas[fila_updt][colu_updt] = 0
             
@@ -109,15 +113,26 @@ class Mapaa:
         # convertir pixeles a grids
         fila = int(y // cell_tamano)
         colu = int(x // cell_tamano)
+        
+        if 0 <= fila < len(self.gridd) and 0 <= colu < len(self.gridd[0]):
+            return self.gridd[fila][colu] > 0
+        return True
 
         # valores generados hacerlos que permanezcan en el rango chido
-        if 0 <= fila < num_filas and 0 <= colu < num_colu:
-            return self.gridd[fila][colu]
-        else:
-            # si se salen cortanle
-            return 1
+        # if 0 <= fila < num_filas and 0 <= colu < num_colu:
+        #     return self.gridd[fila][colu]
+        # else:
+        #     # si se salen cortanle
+        #     return 1
 
-      # return self.gridd[int(y // cell_tamano)][int(x // cell_tamano)] # MALO! hace quie se salga del rango
+        # return self.gridd[int(y // cell_tamano)][int(x // cell_tamano)] # MALO! hace que se salga del rango
+    # TEXTURA SELECTA
+    def Dame_Textura_ID(self,x,y):
+        fila = int(y // cell_tamano)
+        colu = int(x // cell_tamano)
+        if 0 <= fila < len(self.gridd) and 0 <= colu < len(self.gridd[0]):
+            return self.gridd[fila][colu]
+        return 1
     
     def Render_Mapa(self,pantalla):
         for fila in range(len(self.gridd)):
@@ -131,14 +146,22 @@ class Mapaa:
                     pygame.draw.rect(pantalla,(179,240,34),(cua_x,cua_y,cell_tamano - 1, cell_tamano - 1))
                     
     def MiniMap(self,pantalla,scala):
+        colores_textura = [
+        (30, 20, 30),   
+        (150, 254, 56),   
+        (254, 150, 56),   
+        (56, 150, 254),   
+        (254, 56, 150),   
+        (200, 200, 200)   
+    ]
         celda_scalada = cell_tamano * scala
         for fila in range(len(self.gridd)):
             for colu in range(len(self.gridd[0])):
                 cua_x = colu * celda_scalada
                 cua_y = fila * celda_scalada
-                
+                id_textura = self.gridd[fila][colu]
                 # color minimapa
-                color = (150,254,56) if self.gridd[fila][colu] == 1 else (30,20,30)
+                color = colores_textura[id_textura] # (150,254,56) if self.gridd[fila][colu] == 1 else (30,20,30)
                 pygame.draw.rect(pantalla,color,(cua_x,cua_y,celda_scalada,celda_scalada))
                 
 class MiniMapa_GUI:

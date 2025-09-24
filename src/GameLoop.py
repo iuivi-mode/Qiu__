@@ -3,6 +3,8 @@ from Dialogogia import *
 from ConwayMapYMiniMap import Simulatio , Mapaa, MiniMapa_GUI
 from Jogador import Jugador
 from RayCastrr import RayCastaman
+from TexObjRender import ObjTexturizadRndr
+from Ambiance import SoundVibR
     
 
 class Gameo:
@@ -16,7 +18,11 @@ class Gameo:
         self.simula = Simulatio(RES, cell_tamano)
         self.mapa = Mapaa(self.simula.Auto_Mapa())
         self.obsrvr = Jugador()
-        self.ray_ca = RayCastaman(self.obsrvr, self.mapa)
+        self.textuRend = ObjTexturizadRndr(self)
+        self.ray_ca = RayCastaman(self.obsrvr, self.mapa,self.textuRend)
+        self.vibR = SoundVibR(self)
+        self.vibR.Foreva()
+
         self.state_of_tha_chatt = Dialog_Swipell()                              # Iniciando Objetos
     
         self.mostrar_minimapa = True
@@ -29,16 +35,15 @@ class Gameo:
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 self.jugando = False
-                    
-            if evento.type == pygame.KEYDOWN:
+            
+            self.state_of_tha_chatt.Eventukis(evento)                          # Dialogo                   
+            if evento.type == pygame.KEYUP:
                 if evento.key == pygame.K_ESCAPE:
 
                     if self.estados_juego == 'EN_VIVO':
                         self.estados_juego = 'PAUSA'
                     elif self.estados_juego == 'PAUSA':
                         self.estados_juego = 'EN_VIVO'
-                        
-            self.state_of_tha_chatt.Eventukis(evento)                          # Dialogo
             
             if self.estados_juego == 'EN_VIVO':                                # solo si se esta jugando
                 if evento.type == pygame.MOUSEBUTTONDOWN:
@@ -59,28 +64,37 @@ class Gameo:
                 elif evento.key == pygame.K_x:
                     self.simula.Stop()
                     self.fps = 60                                            # MODIFICAR CON DELTA ALgos
+                elif evento.key == pygame.K_s:
+                    self.fps -= 8
+                elif evento.key == pygame.K_w:
+                    self.fps += 8
+                elif evento.key == pygame.K_r:
+                    self.simula.Crear_Random()
+                elif evento.key == pygame.K_q:
+                    self.simula.Limpiar_Grid()
                 elif evento.key == pygame.K_m:
                     self.mostrar_minimapa = not self.mostrar_minimapa
                 elif evento.key == pygame.K_e:
                     self.state_of_tha_chatt.Iniciar_dlg(MSGS)
 
-
-    def UPDATON(self):                                                         # Toda la logica que se refresca FPS va aqui!
-        self.obsrvr.Update_Ubi()
+    def UPDATON(self):                # Toda la logica que se refresca FPS va aqui!
+        self.obsrvr.Update_Ubi(self.mapa)
+        self.vibR.Pasos()
         self.simula.Update()
         self.mapa.gridd = self.simula.Auto_Mapa()
         self.ray_ca.Emision_Lassers()
         self.state_of_tha_chatt.Updato()
 
     def DIBUJALO(self):
-        self.pantalla.fill(GRIS)
+        #self.pantalla.fill(GRIS)
+        self.textuRend.Techo_Piso()
         self.ray_ca.Render_lasseris(self.pantalla)
+        
         self.state_of_tha_chatt.Dibuja_Dialog(self.pantalla)
 
         if self.mostrar_minimapa:
             self.minimapa.Dibujalow(self.pantalla)
         pygame.display.set_caption(f"JuegoDeLaVida (DOOMiFY) {self.clock.get_fps() :.1f}")
-        pygame.display.update()
     
     def PAUSALO(self):
         self.DIBUJALO()
@@ -93,24 +107,21 @@ class Gameo:
         pausa_rect  = pausa_texto.get_rect(center=(RES[0] / 2, RES[1] / 2))
         self.pantalla.blit(pausa_texto,pausa_rect)
         
-
     def JUGARJUGAR(self):
         global ESTADOS
         while self.jugando:
-            delta = self.clock.tick(self.fps) / 100
-            
             self.INTERACCIONES_EVENTUALIS()
+            delta = self.clock.tick(self.fps) / 100 
             
-            if self.estados_juego == 'EN_VIVO':
+            # ESTADOS DEL JUEGO!
+            if self.estados_juego == 'EN_VIVO':  
                 self.UPDATON()
                 self.DIBUJALO()
             elif self.estados_juego == 'PAUSA':
-                self.PAUSALO()
+                self.PAUSALO()    
+            pygame.display.set_caption(f"JuegoDeLaVida (DOOMiFY) {CLOKR.get_fps() :.1f}")
             pygame.display.update()
-            
-            # ESTADO DE JUEGO
-            # self.UPDATON()
-            # self.DIBUJALO()
+
         pygame.quit()
         sys.exit()
 

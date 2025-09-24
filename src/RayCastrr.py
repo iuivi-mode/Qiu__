@@ -1,6 +1,7 @@
 from VarMamis import *
 from ConwayMapYMiniMap import Simulatio, Mapaa
 from Jogador import Jugador
+from TexObjRender import *
 
 # Rejilla
 grid_simu      = Simulatio(RES,cell_tamano)
@@ -31,6 +32,9 @@ class Ray:
         
         self.distancia      = 0
         self.color          = 255
+        
+        #para texturas idk
+        self.hit_vertical = False
     
 
     def Emitir(self):
@@ -116,14 +120,16 @@ class Ray:
             self.pared_hit_x = horizont_hit_x
             self.pared_hit_y = horizont_hit_y
             self.distancia   = distancia_horz
-            self.color       = 20
+            #self.color       = 20
+            self.hit_vertical = False # fue primero horizontal
         else:
             self.pared_hit_x = vertical_hit_x
             self.pared_hit_y = vertical_hit_y
             self.distancia   = distancia_vert
-            self.color       = 255
+            #self.color       = 255
+            self.hit_vertical = True
         
-        nivel_luz = 30
+        nivel_luz = 60
         self.distancia *= math.cos(self.jugadr.angulo_rot - self.angulo_rayo) # Anti efecto fish eye , se puede quitar xd 
         self.color *= (nivel_luz / self.distancia)  
         if self.color >= 255:
@@ -139,12 +145,13 @@ class Ray:
                          (self.pared_hit_x,self.pared_hit_y)) # Pa donde observa?
         
 class RayCastaman:
-    def __init__(self,jugadorr,mapaaa):
+    def __init__(self,jugadorr,mapaaa, obj_render:ObjTexturizadRndr):
         self.lassers = []
         self.jugadr  = jugadorr
         self.mapaa   = mapaaa
+        self.obj_ren =obj_render #textura pared
         
-    def Emision_Lassers(self):
+    def Emision_Lassers(self): 
         self.lassers = []
         angulo_lassr = (self.jugadr.angulo_rot - MEDIO_FOV)
         for lasr in range(NUM_RAYS):
@@ -158,11 +165,31 @@ class RayCastaman:
         
         Conta_3D = 0 
         for laser in self.lassers:
-            # laser.Render_Lasser(pantalla)
-            altura_linea = (cell_tamano / laser.distancia) * 415
+            # renderizar texturas
+            textura_id          = self.mapaa.Dame_Textura_ID(laser.pared_hit_x,laser.pared_hit_y)
+            if textura_id > 0:
+                distancia_corregida = laser.distancia * math.cos(self.jugadr.angulo_rot - laser.angulo_rayo)
+                altura_linea        = (cell_tamano / distancia_corregida) * 415 if distancia_corregida > 0 else RES[1]
+                if altura_linea >= RES[1]:
+                    altura_linea = RES[1]
+                    
+                textura_aplicar     = self.obj_ren.pared_texturas[textura_id]
+
+                # calculo importante donde pego eel rayo para mostrar cacho de textura
+                if laser.hit_vertical:
+                    texr_offset = int(laser.pared_hit_y % TAMANO_TEXTURA)
+                else:
+                    texr_offset = int(laser.pared_hit_x % TAMANO_TEXTURA)
+                cacho_pared = textura_aplicar.subsurface(texr_offset,0,1,TAMANO_TEXTURA)
+                cacho_pared = pygame.transform.scale(cacho_pared,(RAY_RES,altura_linea))
+
+                # poner textura en pantalla
+                render_starto = (RES[1] / 2) - (altura_linea / 2)
+                pantalla.blit(cacho_pared,(Conta_3D * RAY_RES,render_starto))
+            # laser.Render_Lasser(pantalla) # solo muestra
+            # altura_linea = (cell_tamano / laser.distancia) * 415
+            # dibujo_start = (RES[1] / 2) - (altura_linea / 2)
+            # dibujo_end   = altura_linea  
+            # pygame.draw.rect(pantalla,(25,179,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end)) # vewrsion blocky puro color
             
-            dibujo_start = (RES[1] / 2) - (altura_linea / 2)
-            dibujo_end   = altura_linea
-            
-            pygame.draw.rect(pantalla,(25,179,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end))
             Conta_3D        += 1
