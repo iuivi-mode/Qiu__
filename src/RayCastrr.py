@@ -186,7 +186,7 @@ class RayCastaman:
                 cacho_pared = textura_aplicar.subsurface(texr_offset,0,1,TAMANO_TEXTURA)
                 cacho_pared = pygame.transform.scale(cacho_pared,(RAY_RES,altura_linea))
                 
-                render_pos =(Conta_3D * RAY_RES,(RES[1] / 2) - (altura_linea / 2))
+                render_pos =(Conta_3D * RAY_RES,(RES[1] / 2) - (altura_linea / 2) + self.jugadr.varriba)
                 
                 self.pal_render.append((distancia,cacho_pared,render_pos))
             Conta_3D        += 1

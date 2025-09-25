@@ -41,6 +41,9 @@ class Dialog_Swipell:
         self.fondo__ = pygame.Surface(self.caja_dialogo.size,pygame.SRCALPHA)
         self.fondo__.fill((0,0,0,140))
     
+    def Cerrandy(self):
+        self.activo_ = False
+        
     def Iniciar_dlg(self,lista_msgs):
         self.mensajes = lista_msgs
         self.msg_start = 0
@@ -58,11 +61,10 @@ class Dialog_Swipell:
             self.msg_start += 1
             self.msg_letras = 0
             if self.msg_start >= len(self.mensajes):
-                self.activo_ = False                      # ocultar msg cuando acaben.
+                self.Cerrandy()                     # ocultar msg cuando acaben.
         
     def Eventukis(self,evento):
-        if not self.activo_:
-            return
+        if not self.activo_: return
         if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE:
             self.Avanzar()
         if evento.type == pygame.MOUSEBUTTONDOWN and self.caja_dialogo.collidepoint(evento.pos):
@@ -73,21 +75,61 @@ class Dialog_Swipell:
             pantalla.blit(self.fondo__,self.caja_dialogo.topleft)
             pygame.draw.rect(pantalla,(255,255,255),self.caja_dialogo,3)
             
-            # texto crudo
-            msg_crudo_actual = self.mensajes[self.msg_start]
-            msg_mostrar      = msg_crudo_actual[0:self.msg_letras // self.velo]
 
-            # F0orMat3ooo
-            formateos = dialogo_formattr(msg_mostrar,font,self.msgs_fila.width)
-            y = self.msgs_fila.y
-            for texton in formateos:
-                mostrar_texton = font.render(texton,True,(255,255,255))
-                pantalla.blit(mostrar_texton,(self.msgs_fila.x,y))
-                y += font.get_linesize()
+    def Dibuja_Txt(self,pantalla,area_texto):
+        # texto crudo
+        msg_crudo_actual = self.mensajes[self.msg_start]
+        msg_mostrar      = msg_crudo_actual[0:self.msg_letras // self.velo]
+
+        # F0orMat3ooo
+        formateos = dialogo_formattr(msg_mostrar,font,area_texto.width)
+        y = area_texto.y
+        for texton in formateos:
+            mostrar_texton = font.render(texton,True,(255,255,255))
+            pantalla.blit(mostrar_texton,(area_texto.x,y))
+            y += font.get_linesize()
+        
             
     def Updato(self):
         if self.activo_:
             self.msg_letras += 1 
+
+class Dial_Basic0(Dialog_Swipell):
+    def __init__(self):
+        super().__init__()
+        self.area_txt = self.caja_dialogo.inflate(-2 * padding_dialogo, -2 * padding_dialogo)
+    def Dibuja_Dialog(self, pantalla):
+        if not self.activo_: return
+        super().Dibuja_Dialog(pantalla)
+        self.Dibuja_Txt(pantalla,self.area_txt)
+
+class Dial_Kawaii(Dialog_Swipell): # con foto =3 de quien habla y asi xd
+    def __init__(self,ubi_f_kawaii):
+        super().__init__()
+        
+        foto_weed = self.caja_dialogo.height * 0.8
+        self.area_foto = pygame.Rect(
+            self.caja_dialogo.x + padding_dialogo,
+            self.caja_dialogo.y + (self.caja_dialogo.height - foto_weed) / 2,
+            foto_weed,
+            foto_weed
+        )
+        self.area_texto=pygame.Rect(
+            self.area_foto.right + padding_dialogo,
+            self.caja_dialogo.y + padding_dialogo,
+            self.caja_dialogo.width - self.area_foto.width - (3 * padding_dialogo),
+            self.caja_dialogo.height - (2 * padding_dialogo)
+        )
+        self.foto_img = pygame.image.load(ubi_f_kawaii).convert_alpha()
+        self.foto_img = pygame.transform.scale(self.foto_img,self.area_foto.size)
+    def Dibuja_Dialog(self, pantalla):
+        if not self.activo_: return
+        
+        super().Dibuja_Dialog(pantalla)
+        pantalla.blit(self.foto_img,self.area_foto)
+        pygame.draw.rect(pantalla,(255,255,255),self.area_foto,2)
+
+        self.Dibuja_Txt(pantalla,self.area_texto)
 
 def DialogosSwippR_PRUEBa(pantalla,
                    

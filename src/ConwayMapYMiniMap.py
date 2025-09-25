@@ -12,6 +12,10 @@ class Simulatio:
         # interaccion
         self.jugando = False
         
+        # Timer Delta
+        self.refresher = 200
+        self.ulti_refresher = 0
+        
     def Dibuja_Simu(self,pantalla):
         self.grido.Dibujalo(pantalla)
     
@@ -47,27 +51,32 @@ class Simulatio:
     def Update(self):
         
         if self.Jugando():
-            for fila_updt in range(self.fila_sim):
-                for colu_updt in range(self.colu_sim):
-                    vecinos_vivos = self.Cuantos_Vecinos_Vivos(self.grido,fila_updt,colu_updt)      
-                    celda_valor = self.grido.celdas[fila_updt][colu_updt]
-                    
-                    # if celda_valor == 1:
-                    if celda_valor > 0:
-                        if vecinos_vivos > 3 or vecinos_vivos < 2:
-                            self.grido_temporal.celdas[fila_updt][colu_updt] = 0
-                        else:
-                            #self.grido_temporal.celdas[fila_updt][colu_updt] = 1
-                            self.grido_temporal.celdas[fila_updt][colu_updt] = celda_valor
-                    else: # reproduccion
-                        if vecinos_vivos == 3:
-                            # self.grido_temporal.celdas[fila_updt][colu_updt] = 1
-                            self.grido_temporal.celdas[fila_updt][colu_updt] = random.randint(1,5)
-                        else:
-                            self.grido_temporal.celdas[fila_updt][colu_updt] = 0
-            
-            self.Grid_Mimetics(self.grido.celdas,self.grido_temporal.celdas)
-            
+            # Timer
+            tiempo_actual = pygame.time.get_ticks()
+            if tiempo_actual - self.ulti_refresher > self.refresher:
+                self.ulti_refresher = tiempo_actual
+                
+                for fila_updt in range(self.fila_sim):
+                    for colu_updt in range(self.colu_sim):
+                        vecinos_vivos = self.Cuantos_Vecinos_Vivos(self.grido,fila_updt,colu_updt)      
+                        celda_valor = self.grido.celdas[fila_updt][colu_updt]
+                        
+                        # if celda_valor == 1:
+                        if celda_valor > 0:
+                            if vecinos_vivos > 3 or vecinos_vivos < 2:
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = 0
+                            else:
+                                #self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = celda_valor
+                        else: # reproduccion
+                            if vecinos_vivos == 3:
+                                # self.grido_temporal.celdas[fila_updt][colu_updt] = 1
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = random.randint(1,5)
+                            else:
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = 0
+                
+                self.Grid_Mimetics(self.grido.celdas,self.grido_temporal.celdas)
+                
     def Auto_Mapa(self):
         return self.grido.celdas
             
@@ -116,7 +125,9 @@ class Mapaa:
         
         if 0 <= fila < len(self.gridd) and 0 <= colu < len(self.gridd[0]):
             return self.gridd[fila][colu] > 0
-        return True
+        # return True
+        else:
+            return False
 
         # valores generados hacerlos que permanezcan en el rango chido
         # if 0 <= fila < num_filas and 0 <= colu < num_colu:
@@ -124,15 +135,17 @@ class Mapaa:
         # else:
         #     # si se salen cortanle
         #     return 1
-
         # return self.gridd[int(y // cell_tamano)][int(x // cell_tamano)] # MALO! hace que se salga del rango
+   
     # TEXTURA SELECTA
     def Dame_Textura_ID(self,x,y):
         fila = int(y // cell_tamano)
         colu = int(x // cell_tamano)
         if 0 <= fila < len(self.gridd) and 0 <= colu < len(self.gridd[0]):
             return self.gridd[fila][colu]
-        return 1
+        # return 1
+        else:
+            return 0
     
     def Render_Mapa(self,pantalla):
         for fila in range(len(self.gridd)):
