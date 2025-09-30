@@ -12,20 +12,28 @@ class SoundVibR:
         self.juego      = juego
         pg.mixer.init()
         
-        self.obsrvr_ch = pg.mixer.Channel(0) # Jugador
-        self.ui_ch = pg.mixer.Channel(1) # botones so UI
-        self.click_ch = pg.mixer.Channel(2) 
-        self.pausa_ch = pg.mixer.Channel(3)
+        self.obsrvr_ch  = pg.mixer.Channel(0) # Jugador
+        self.ui_ch      = pg.mixer.Channel(1) # botones so UI
+        self.click_ch   = pg.mixer.Channel(2) 
+        self.pausa_ch   = pg.mixer.Channel(3)
+        self.coll_ch    = pg.mixer.Channel(4)
+        self.pop_up_txx = pg.mixer.Channel(5)
 
-        
         self.ubi_vibers = './Assets/ambiance/' 
-        self.pasos      = pg.mixer.Sound(self.ubi_vibers + 'pisad.wav')
-        self.hoveron    = pg.mixer.Sound(self.ubi_vibers + 'hoveron.wav')
-        self.clicka     = pg.mixer.Sound(self.ubi_vibers + 'clicka.wav')
-        self.pausa      = pg.mixer.Sound(self.ubi_vibers + 'pausa_verb.wav')
-        self.sountrack_ = pg.mixer.music.load(self.ubi_vibers + 'dia_libre.wav')
+        self.collektr   = self.UBI('collect_a.wav')
+        self.pasos      = self.UBI('hoveron.wav')
+        self.hoveron    = self.UBI('hoveron_2.wav')
+        self.clicka     = self.UBI('clicka.wav')
+        self.pausa      = self.UBI('pausa_verb.wav')
+        self.sountrack_ = self.UBI('dia_libre.wav','m')
         pg.mixer.music.set_volume(0.3)
-        
+    
+    def UBI(self,nombre,modo='s'):
+        if modo == 's':
+            return pg.mixer.Sound(self.ubi_vibers + nombre)
+        elif modo == 'm':
+            return pg.mixer.music.load(self.ubi_vibers + nombre)
+          
     def Foreva(self):
         pg.mixer.music.play(-1)
         

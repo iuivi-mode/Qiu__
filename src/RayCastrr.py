@@ -164,56 +164,76 @@ class RayCastaman:
             
             angulo_lassr += DELTA_ANGUL
             
+# RayCastrr.py -> inside the RayCastaman class
+
     def Procesar_Objs(self,sprites):
         self.pal_render = []
         Conta_3D = 0 
         for laser in self.lassers:
-            # renderizar texturas
-            textura_id          = self.mapaa.Dame_Textura_ID(laser.pared_hit_x,laser.pared_hit_y)
+            textura_id = self.mapaa.Dame_Textura_ID(laser.pared_hit_x,laser.pared_hit_y)
             if textura_id > 0:
                 distancia = laser.distancia
                 if distancia == 0: distancia = 0.0001
                 
-                altura_linea = (cell_tamano / distancia) * 415
+                altura_linea = (cell_tamano / distancia) * PANTALLA_DIST
                 if altura_linea >= RES[1]: altura_linea = RES[1]
-                textura_aplicar     = self.obj_ren.pared_texturas[textura_id]
                 
-                # calculo importante donde pego eel rayo para mostrar cacho de textura
+                textura_aplicar = self.obj_ren.pared_texturas[textura_id]
+                
                 if laser.hit_vertical:
                     texr_offset = int(laser.pared_hit_y % TAMANO_TEXTURA)
                 else:
                     texr_offset = int(laser.pared_hit_x % TAMANO_TEXTURA)
+                
                 cacho_pared = textura_aplicar.subsurface(texr_offset,0,1,TAMANO_TEXTURA)
                 cacho_pared = pygame.transform.scale(cacho_pared,(RAY_RES,altura_linea))
+
+                # --- NEW ADVANCED SHADING LOGIC ---
+
+                # 1. Start with full brightness
+                brightness = 1.0
+
+                # 2. Directional Shading: Make vertical walls (N/S) 20% darker
+                if laser.hit_vertical:
+                    brightness *= 0.8 
+
+                # 3. Edge Shading: Darken the edges of blocks for more definition
+                # Get the fractional part of where the ray hit the wall cell
+                hit_frac_x = laser.pared_hit_x % cell_tamano
+                hit_frac_y = laser.pared_hit_y % cell_tamano
+                edge_threshold = 4 # How many pixels wide the edge shadow is
+                
+                if not laser.hit_vertical and (hit_frac_y < edge_threshold or hit_frac_y > cell_tamano - edge_threshold):
+                    brightness *= 0.7
+                if laser.hit_vertical and (hit_frac_x < edge_threshold or hit_frac_x > cell_tamano - edge_threshold):
+                    brightness *= 0.7
+
+                # 4. Distance Shading (Fog): Darken based on distance
+                max_dist = 1800 # The distance at which walls become almost black
+                fog_factor = min(distancia, max_dist) / max_dist
+                brightness *= (1 - fog_factor)
+
+                # Clamp brightness between 0 and 1, then convert to 0-255 scale
+                brightness = max(0, min(1, brightness))
+                final_shade = int(255 * brightness)
+
+                # Apply the final calculated shade to the wall slice
+                shading_color = (final_shade, final_shade, final_shade)
+                cacho_pared.fill(shading_color, special_flags=pygame.BLEND_RGB_MULT)
+
+                # --- END OF SHADING LOGIC ---
                 
                 render_pos =(Conta_3D * RAY_RES,(RES[1] / 2) - (altura_linea / 2) + self.jugadr.varriba)
-                
                 self.pal_render.append((distancia,cacho_pared,render_pos))
-            Conta_3D        += 1
+            Conta_3D += 1
 
-        """
-                        # poner textura en pantalla
-                #render_starto = (RES[1] / 2) - (altura_linea / 2)
-                #pantalla.blit(cacho_pared,(Conta_3D * RAY_RES,render_starto))
-            # laser.Render_Lasser(pantalla) # solo muestra
-            # altura_linea = (cell_tamano / laser.distancia) * 415
-            # dibujo_start = (RES[1] / 2) - (altura_linea / 2)
-            # dibujo_end   = altura_linea  
-            # pygame.draw.rect(pantalla,(25,179,laser.color),(Conta_3D * RAY_RES,dibujo_start,RAY_RES,dibujo_end)) # vewrsion blocky puro color
-            
-        """
-
-        
-        # Sprites ahora si
+        # Sprite processing (remains the same)
         for refresco in sprites:
             render_dat = refresco.Updateo()
             if render_dat:
                 self.pal_render.append(render_dat)
         
-        # distancia sorting
         self.pal_render.sort(key=lambda x: x[0],reverse=True)
-
-
     
     
     def Render_lasseris(self,pantalla):
