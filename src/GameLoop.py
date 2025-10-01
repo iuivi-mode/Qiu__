@@ -86,7 +86,6 @@ class Gameo:
 
         for fila in self.mapa.gridd:
             for cell_data in fila:
-                # cell_data is our tuple: (texture_id, high_scala, floor_gap_scale)
                 high_scala = cell_data[1]
                 if high_scala > maxi_high:
                     maxi_high = high_scala
@@ -145,14 +144,6 @@ class Gameo:
            
             pygame.display.update()
             
-            # if self.estados_juego == 'EN_VIVO':  
-            #     self.UPDATON(delta)
-            #     self.DIBUJALO()
-            # elif self.estados_juego == 'PAUSA':
-            #     self.PAUSALO()    
-            # elif self.estados_juego == 'LOBBY':
-            #     self.LOBBY_()
-        
         pygame.quit()
         sys.exit()
 

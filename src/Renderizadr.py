@@ -26,12 +26,10 @@ def Mundo_Office(player_pos, player_dir, player_plane, map_grid,
         ray_dir_x = player_dir[0] + player_plane[0] * camera_x
         ray_dir_y = player_dir[1] + player_plane[1] * camera_x
 
-        # Floor and ceiling casting remains the same
         for y in range(linea_horizonte, res_h):
             p = y - linea_horizonte 
             if p == 0: continue
             
-            # The rest of the floor/ceiling logic remains mostly the same
             dist_grid = (PLAYER_HEIGHT_GRID * PANTALLA_DIST) / p
             dist_grid /= (player_dir[0] * ray_dir_x + player_dir[1] * ray_dir_y)
             
@@ -55,14 +53,14 @@ def Mundo_Office(player_pos, player_dir, player_plane, map_grid,
                 screen_array[x, y, 1] = int(piso_color[1] * brightness)
                 screen_array[x, y, 2] = int(piso_color[2] * brightness)
 
-            # Symmetrical ceiling position from the new horizon
+            # acomodar simetricamente al nuevo horizonte
             c_y = 2 * linea_horizonte - y
             if 0 <= c_y < res_h:
                 screen_array[x, c_y, 0] = int(techo_color[0] * brightness)
                 screen_array[x, c_y, 1] = int(techo_color[1] * brightness)
                 screen_array[x, c_y, 2] = int(techo_color[2] * brightness)
 
-        # Wall casting
+        # PARED CASTING
         map_x = int(player_pos[0])
         map_y = int(player_pos[1])
 
@@ -82,7 +80,6 @@ def Mundo_Office(player_pos, player_dir, player_plane, map_grid,
                 side_dist_y += delta_dist_y; map_y += step_y; side = 1
             
             if 0 <= map_y < map_grid.shape[0] and 0 <= map_x < map_grid.shape[1]:
-                # MODIFICATION: Check the texture_id (first element) of the cell
                 if map_grid[map_y, map_x, 0] > 0:
                     hit = 1; break
             else:
