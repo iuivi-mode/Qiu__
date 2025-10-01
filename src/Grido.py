@@ -8,7 +8,7 @@ class Grido:
         self.columnas = resolu_XY[0] // celda_tamano
         self.cell_tamano = celda_tamano
         # haz una lista de puros ceros 
-        self.celdas = [[0 for _ in range(self.columnas)] for _ in range(self.filas)]   
+        self.celdas = [[(0,0,0) for _ in range(self.columnas)] for _ in range(self.filas)]   
 
     def Dibujalo(self,pantalla):
         for fila in range(self.filas):
@@ -23,19 +23,28 @@ class Grido:
     def Inicio_Rando(self):
         for fila in range(self.filas):
             for columna in range(self.columnas):
-                self.celdas[fila][columna]= random.choice([0,0,0,0,random.randint(1,5)])
-                
+                if random.random() > 0.75: # 25% posibilidad de pared
+                    textura_id = random.randint(1,5)
+                    high__     = random.uniform(0.8,5.0)
+                    pared_al_piso    = 0.0
+                    self.celdas[fila][columna] = (textura_id,high__,pared_al_piso)
+                else:       
+                    # self.celdas[fila][columna]= random.choice([0,0,0,0,random.randint(1,5)])
+                    self.celdas[fila][columna] = (0,0,0)
+
     def Limpiar(self):
         for fila in range(self.filas):
             for colum in range(self.columnas):
-                self.celdas[fila][colum] = 0
-       # self.celdas = [[0 for _ in range(self.columnas)] for _ in range(self.filas)]
+                self.celdas[fila][colum] =(0,0,0)
                 
     def Click(self,filan,column):
         if 0 <= filan < self.filas and 0 <= column < self.columnas:
-            # self.celdas[filan][column] = not self.celdas[filan][column] # solo activar 
-            self.celdas[filan][column] = (self.celdas[filan][column] + 1) % 6 # recorrer texturas con cada click
-            
+            textura_actual = self.celdas[filan][column][0]
+            textura_siguie = (textura_actual + 1) % 6
+            if textura_siguie == 0:
+                self.celdas[filan][column] = (0, 0, 0)
+            else:
+                self.celdas[filan][column] = (textura_siguie, 1.0, 0.0)
       
 class OverlayGrido:
     def __init__(self,juego, filas, columnas):
@@ -47,15 +56,15 @@ class OverlayGrido:
         self.symbols = ["", "x", "o", "△"]
         self.symbol_colors = {
             "x": BLANCO_ALPHA,
-            "o": (50, 200, 50),
-            "△": (250, 200, 80)
+            "o": (250, 90, 190),
+            "△": (250, 250, 130)
         }
 
     def Dibujalo(self, superficie, font, celda_tamano):
         for fila in range(self.filas):
             for colu in range(self.columnas):
                 rect = pygame.Rect(colu * celda_tamano, fila * celda_tamano, celda_tamano, celda_tamano)
-                pygame.draw.rect(superficie, (255, 255, 0, 100), rect, 1)
+                pygame.draw.rect(superficie, (75, 105, 0, 70), rect, 1)
 
                 symbol = self.celdas[fila][colu]
                 if symbol:
@@ -91,7 +100,10 @@ class OverlayGrido:
                 new_sprite = CollKtablesS(self.juego, ubi='./Assets/texturas/7UPs/soda.png', pos=pos, escala=0.8)
             elif next_symbol == "△":
                 info = ["An object placed from the editor.", "It seems important."]
-                new_sprite = Soda_Pop(self.juego, ubi='./Assets/texturas/7UPs/trash.png', pos=pos, info_messages=info, escala=2.3, shifteo=0.2)
+                new_sprite = Soda_Pop(self.juego, ubi='./Assets/texturas/7UPs/trash.png',
+                                      pos=pos, info_messages=info,
+                                      escala=2.3, shifteo=0.2,
+                                      colisionO_=DISTANCIA_POP)
             elif next_symbol == "x":
                 new_sprite = SodAnimation(self.juego, ubi='./Assets/texturas/7UPs/animados/prueba/0.png', pos=pos, escala=2.2)
             

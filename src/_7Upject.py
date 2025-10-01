@@ -1,5 +1,4 @@
 from VarMamis import *
-import os 
 from collections import deque
 class Sprite7up:
     def __init__(self, juego, ubi, pos=(1.5, 1.5), escala=1.0, shifteo=0.0):

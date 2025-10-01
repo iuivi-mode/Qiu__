@@ -1,5 +1,3 @@
-# Jogador.py
-
 from VarMamis import *
 
 class Jugador:
@@ -11,13 +9,15 @@ class Jugador:
         self.angulo_rot = 0
         self.direccion_cambio = 0
         self.direccion_camino = 0
-        
-        # Speeds are now in units-per-second
-        self.velo_movimiento = JGDR_VELO
+
+        self.velo_movimiento = JGDR_VELO #velocidad en segundos
         self.velo_rota = 3.0 * RADNT
+        self.verticalia = 0
+        self.velo_vertical = 200
         
         self.varriba = 0
         self.varriba_velo = 200
+        
     def Update_Ubi(self, mapa, delta):
             keys = pygame.key.get_pressed()
             
@@ -33,10 +33,14 @@ class Jugador:
             if keys[pygame.K_DOWN]:
                 self.direccion_camino = -1
             if keys[pygame.K_u]:
-                self.varriba += self.varriba_velo * delta
+               # self.varriba += self.varriba_velo * delta
+               self.verticalia -= self.velo_vertical * delta
             if keys[pygame.K_j]:
-                self.varriba -= self.varriba_velo * delta
-            
+               # self.varriba -= self.varriba_velo * delta
+               self.verticalia += self.velo_vertical * delta
+            # Limita el ver hacia arriba
+            self.verticalia = max(-PANTALLA_MITAD_HIGH, min(PANTALLA_MITAD_HIGH, self.verticalia))
+                            
             self.varriba = max(-250, min(250, self.varriba))
                 
             self.angulo_rot += self.direccion_cambio * self.velo_rota
@@ -47,15 +51,11 @@ class Jugador:
             dx = math.cos(self.angulo_rot) * direccion_movi
             dy = math.sin(self.angulo_rot) * direccion_movi
 
-            # --- NEW & IMPROVED COLLISION LOGIC ---
-            # We check the future position of the player's "edge" based on its radius,
-            # preventing the center point from getting too close to a wall.
-            
-            # Separately check and apply X-axis movement
+            # collision jugador-pared axis x y 
+
             if not mapa.Pared_(self.j_pos_x + dx + (self.j_radio if dx > 0 else -self.j_radio), self.j_pos_y):
                 self.j_pos_x += dx
-                
-            # Separately check and apply Y-axis movement
+
             if not mapa.Pared_(self.j_pos_x, self.j_pos_y + dy + (self.j_radio if dy > 0 else -self.j_radio)):
                 self.j_pos_y += dy
 
@@ -68,7 +68,6 @@ class Jugador:
             self.j_pos_y %= map_height_px
                     
     def En_MiniMap(self, pantalla, scala):
-        # Convert pixel coordinates to grid coordinates for drawing
         grid_x = self.j_pos_x / cell_tamano
         grid_y = self.j_pos_y / cell_tamano
 

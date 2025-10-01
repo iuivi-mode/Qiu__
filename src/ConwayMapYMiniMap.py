@@ -33,7 +33,7 @@ class Simulatio:
             nueva_fila = (filaZ + veci_alado[0]) % self.fila_sim
             nueva_colu = (coluZ + veci_alado[1]) % self.colu_sim
             # if self.grido.celdas[nueva_fila][nueva_colu] == 1: # este es el clasico para reconocer valores binarios
-            if self.grido.celdas[nueva_fila][nueva_colu] > 0:    # este acepta cualquier numero (lo cual ocupamos para renderizar texturas con un ID)
+            if self.grido.celdas[nueva_fila][nueva_colu][0] > 0:    # este acepta cualquier numero (lo cual ocupamos para renderizar texturas con un ID)
                 vecinos_vivos += 1
         return vecinos_vivos
     
@@ -59,21 +59,25 @@ class Simulatio:
                 for fila_updt in range(self.fila_sim):
                     for colu_updt in range(self.colu_sim):
                         vecinos_vivos = self.Cuantos_Vecinos_Vivos(self.grido,fila_updt,colu_updt)      
-                        celda_valor = self.grido.celdas[fila_updt][colu_updt]
+                        celda_tup   =  self.grido.celdas[fila_updt][colu_updt]
+                        celda_valor = celda_tup[0]
                         
                         # if celda_valor == 1:
                         if celda_valor > 0:
                             if vecinos_vivos > 3 or vecinos_vivos < 2:
-                                self.grido_temporal.celdas[fila_updt][colu_updt] = 0
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = (0,0,0)
                             else:
                                 #self.grido_temporal.celdas[fila_updt][colu_updt] = 1
-                                self.grido_temporal.celdas[fila_updt][colu_updt] = celda_valor
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = celda_tup
                         else: # reproduccion
                             if vecinos_vivos == 3:
                                 # self.grido_temporal.celdas[fila_updt][colu_updt] = 1
-                                self.grido_temporal.celdas[fila_updt][colu_updt] = random.randint(1,5)
+                                textura_nuev = random.randint(1, 5)
+                                high__ = random.uniform(0.4, 5.2) # Give newborn walls a random height
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = (textura_nuev, high__, 0.0)
+                        
                             else:
-                                self.grido_temporal.celdas[fila_updt][colu_updt] = 0
+                                self.grido_temporal.celdas[fila_updt][colu_updt] = (0,0,0)
                 
                 self.Grid_Mimetics(self.grido.celdas,self.grido_temporal.celdas)
                 
@@ -124,7 +128,7 @@ class Mapaa:
         colu = int(x // cell_tamano)
         
         if 0 <= fila < len(self.gridd) and 0 <= colu < len(self.gridd[0]):
-            return self.gridd[fila][colu] > 0
+            return self.gridd[fila][colu][0] > 0
         # return True
         else:
             return False
@@ -142,7 +146,7 @@ class Mapaa:
         fila = int(y // cell_tamano)
         colu = int(x // cell_tamano)
         if 0 <= fila < len(self.gridd) and 0 <= colu < len(self.gridd[0]):
-            return self.gridd[fila][colu]
+            return self.gridd[fila][colu][0]
         # return 1
         else:
             return 0
@@ -172,7 +176,7 @@ class Mapaa:
             for colu in range(len(self.gridd[0])):
                 cua_x = colu * celda_scalada
                 cua_y = fila * celda_scalada
-                id_textura = self.gridd[fila][colu]
+                id_textura = self.gridd[fila][colu][0]
                 # color minimapa
                 color = colores_textura[id_textura] # (150,254,56) if self.gridd[fila][colu] == 1 else (30,20,30)
                 pygame.draw.rect(pantalla,color,(cua_x,cua_y,celda_scalada,celda_scalada))
@@ -218,7 +222,7 @@ class MiniMapa_GUI:
     def Dibujalow(self, pantalla_principal,ovrlay=None,aver_ovrlay=False):
         self.mini_superficie_disp.fill(TRANSPARETE_ALV)
         self.mapa.MiniMap(self.mini_superficie_disp, self.escala)
-        self.jugador.En_MiniMap(self.mini_superficie_disp, self.escala) # ubicacion jugador y mapa
+       
 
         # if aver_ovrlay and ovrlay:
         #     ovrlay.Dibujalow(self.mini_superficie_disp, self.escala, font) # We need the font
@@ -232,6 +236,8 @@ class MiniMapa_GUI:
             self.res[0] / 2,
             2
         )
+        
+        self.jugador.En_MiniMap(self.mini_superficie_disp, self.escala) # ubicacion jugador y mapa
         
         pantalla_principal.blit(self.mini_superficie_disp, self.pos)    # RENDER MINIMAPA
         
